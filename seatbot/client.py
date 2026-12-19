@@ -96,7 +96,7 @@ class ChaoxingClient:
         }
         response = self.session.post(
             self.login_url,
-            params=params,
+            data=params,
             headers=self.login_headers,
             timeout=self.timeout,
             verify=self.verify,
@@ -133,7 +133,8 @@ class ChaoxingClient:
             match = re.search(pattern, response.text, re.I)
             if match:
                 candidate = match.group(1)
-                if candidate and candidate != dept_id_enc:
+                if candidate:
+                    # Some institutions legitimately use the same encrypted ID for both fields.
                     return candidate
         raise ChaoxingError("未能从座位列表页解析真实 fidEnc")
 
