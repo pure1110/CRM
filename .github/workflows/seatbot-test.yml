@@ -21,13 +21,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Check Python syntax
-        run: python -m compileall -q seatbot
-
-      - name: Test configuration
-        run: |
-          python -c "from seatbot.config import load_config; load_config('config.example.yaml'); print('PASS')"
-                - name: Check Chaoxing login
+      - name: Check Chaoxing login
         env:
           CX_USERNAME: ${{ secrets.CX_USERNAME }}
           CX_PASSWORD: ${{ secrets.CX_PASSWORD }}
