@@ -27,3 +27,29 @@ jobs:
       - name: Test configuration
         run: |
           python -c "from seatbot.config import load_config; load_config('config.example.yaml'); print('PASS')"
+                - name: Check Chaoxing login
+        env:
+          CX_USERNAME: ${{ secrets.CX_USERNAME }}
+          CX_PASSWORD: ${{ secrets.CX_PASSWORD }}
+          CX_DEPT_ID: ${{ secrets.CX_DEPT_ID }}
+        run: |
+          python - <<'PY'
+          import os
+          from seatbot.client import ChaoxingClient
+
+          try:
+              client = ChaoxingClient(tls_verify=True)
+              client.login(
+                  os.environ["CX_USERNAME"],
+                  os.environ["CX_PASSWORD"],
+                  os.environ["CX_DEPT_ID"]
+              )
+              rooms = client.list_rooms(os.environ["CX_DEPT_ID"])
+              print("LOGIN SUCCESS")
+              print("Room count:", len(rooms))
+              if not rooms:
+                  raise RuntimeError("Empty room list")
+          except Exception as exc:
+              print("CHECK FAILED:", type(exc).__name__)
+              raise SystemExit(1)
+          PY
